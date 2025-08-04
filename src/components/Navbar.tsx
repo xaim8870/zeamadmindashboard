@@ -7,6 +7,7 @@ const navigation = [
   { name: 'Users', href: '/users', current: false },
   { name: 'Doctors', href: '/doctors', current: false },
   { name: 'Reports', href: '/reports', current: false },
+  { name: 'Contact Us', href: '/contact-us', current: false },
 ];
 
 function classNames(...classes: (string | undefined | null | false)[]): string {

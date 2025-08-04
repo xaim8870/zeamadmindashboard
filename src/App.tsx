@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Footer from './components/Footer';
 import AdminOptions from './pages/AdminOptions';
+import ContactUs from './pages/ContactUs';
 import './App.css';
 
 function App() {
@@ -17,6 +18,7 @@ function App() {
         <Routes>
           <Route index element={<Home />} />
           <Route path="admin-options" element={<AdminOptions />} />
+          <Route path="contact-us" element={<ContactUs />} />
         </Routes>
         <Outlet />
       </div>

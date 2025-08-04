@@ -1,13 +1,45 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import emailjs from '@emailjs/browser';
 
 const Footer: React.FC = () => {
-  const [] = useState(0);
-  const [email, setEmail] = useState('');
+  const [fromName, setFromName] = useState('');
+  const [message, setMessage] = useState('');
+  const [displayedMessage, setDisplayedMessage] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Load stored message on mount
+  useEffect(() => {
+    const savedMessage = localStorage.getItem('latestMessage');
+    if (savedMessage) setDisplayedMessage(savedMessage);
+  }, []);
+
+  const handleMessageSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    alert(`Thank you for subscribing with email: ${email}`);
-    setEmail('');
+    if (fromName.trim() && message.trim()) {
+      const currentDate = new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi', dateStyle: 'full', timeStyle: 'short' });
+      const fullMessage = `${fromName}: ${message}`;
+      setDisplayedMessage(fullMessage);
+      localStorage.setItem('latestMessage', fullMessage);
+      sendEmail(fromName, message, currentDate);
+      setFromName('');
+      setMessage('');
+    }
+  };
+
+  const sendEmail = (fromName: string, message: string, date: string) => {
+    emailjs.send(
+      'service_380sdlc', // Replace with your EmailJS Service ID
+      'template_7g2lxd8', // Replace with your EmailJS Template ID
+      {
+        to_name: 'Usama Jabbar',
+        from_name: fromName,
+        message: `${fromName}: ${message}`, // Include name in the message
+        date: date,
+      },
+      'YOUR_PUBLIC_KEY' // Replace with your EmailJS Public Key
+    ).then(
+      () => console.log('Message sent successfully'),
+      (error) => console.error('Failed to send message:', error.text)
+    );
   };
 
   return (
@@ -38,30 +70,37 @@ const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Email Form */}
+        {/* Message Box */}
         <div className="mt-8 text-center">
-          <h3 className="text-lg font-semibold text-blue-300 mb-4">Stay Updated</h3>
-          <form onSubmit={handleSubmit} className="flex justify-center items-center space-x-2">
+          <h3 className="text-lg font-semibold text-blue-300 mb-4">Leave a Message</h3>
+          <form onSubmit={handleMessageSubmit} className="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-4">
             <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              className="p-2 rounded-lg bg-gray-700 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              type="text"
+              value={fromName}
+              onChange={(e) => setFromName(e.target.value)}
+              placeholder="Your name *"
+              className="p-3 rounded-lg bg-gray-700 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 w-80 md:w-48"
               required
+            />
+            <textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Type your message here..."
+              className="p-4 rounded-lg bg-gray-700 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 w-96 h-32 resize-none shadow-md"
             />
             <button
               type="submit"
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200"
+              className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 transition duration-200 shadow-lg transform hover:scale-105"
+              disabled={!fromName.trim() || !message.trim()}
             >
-              Subscribe
+              Send
             </button>
           </form>
-          <p className="mt-2 text-gray-400 text-sm">Get the latest updates and news from Zeam Health.</p>
+          {displayedMessage && (
+            <p className="mt-4 text-gray-300">Latest Message: {displayedMessage}</p>
+          )}
         </div>
 
-       
-        
         {/* Copyright */}
         <p className="mt-6 text-center text-gray-500 text-sm">&copy; 2025 Zeam Health. All rights reserved.</p>
       </div>
